@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Packaging Guide</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <h1>Python Packaging Guide</h1>
+      <p>Learn how to package, build, and publish Python projects with modern tooling.</p>
+      <nav class="nav-links">
+        <a href="#why">Why Package</a>
+        <a href="#structure">Project Structure</a>
+        <a href="#pyproject">pyproject.toml</a>
+        <a href="#workflow">Workflow</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="why">
+      <h2>Why Python Packaging?</h2>
+      <p>Packaging your Python code makes it easier to distribute, reuse, and install across environments. A well-packaged project delivers a clear API, consistent dependency management, and a publishable artifact for PyPI or private indexes.</p>
+      <ul>
+        <li>Install with <code>pip install</code></li>
+        <li>Share reusable libraries</li>
+        <li>Manage dependencies cleanly</li>
+        <li>Support CI/CD distribution</li>
+      </ul>
+    </section>
+
+    <section id="structure">
+      <h2>Recommended Project Structure</h2>
+      <pre><code>my-project/
+├── src/
+│   └── my_package/
+│       ├── __init__.py
+│       └── core.py
+├── tests/
+│   └── test_core.py
+├── pyproject.toml
+├── README.md
+└── LICENSE
+</code></pre>
+      <p>This layout uses a <code>src/</code> package root, which helps avoid import issues during development.</p>
+    </section>
+
+    <section id="pyproject">
+      <h2>pyproject.toml</h2>
+      <p>The modern packaging configuration file is <code>pyproject.toml</code>. It is supported by build tools like <strong>setuptools</strong>, <strong>poetry</strong>, and <strong>flit</strong>.</p>
+      <pre><code>[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "my-package"
+version = "0.1.0"
+description = "A sample Python package"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.8"
+
+dependencies = [
+  "requests>=2.30"
+]
+
+[project.urls]
+"Homepage" = "https://github.com/your-org/my-package"
+"Source" = "https://github.com/your-org/my-package"
+</code></pre>
+    </section>
+
+    <section id="workflow">
+      <h2>Packaging Workflow</h2>
+      <ol>
+        <li>Create or update <code>pyproject.toml</code> and package source files.</li>
+        <li>Build your package: <code>python -m build</code>.</li>
+        <li>Install locally: <code>pip install .</code> or <code>pip install -e .</code>.</li>
+        <li>Publish to PyPI: <code>python -m twine upload dist/*</code>.</li>
+      </ol>
+      <p>To build a source distribution and wheel:</p>
+      <pre><code>python -m pip install --upgrade build
+python -m build
+</code></pre>
+      <p>Then publish:</p>
+      <pre><code>python -m pip install --upgrade twine
+python -m twine upload dist/*
+</code></pre>
+    </section>
+
+    <section id="best-practices">
+      <h2>Best Practices</h2>
+      <ul>
+        <li>Use <code>pyproject.toml</code> for configuration where possible.</li>
+        <li>Keep metadata and dependencies up to date.</li>
+        <li>Include tests and CI validation.</li>
+        <li>Write a useful <code>README.md</code> for users.</li>
+        <li>Use semantic versioning for releases.</li>
+      </ul>
+    </section>
+
+    <section id="resources">
+      <h2>Further Resources</h2>
+      <ul>
+        <li><a href="https://packaging.python.org/">Python Packaging User Guide</a></li>
+        <li><a href="https://peps.python.org/pep-517/">PEP 517</a></li>
+        <li><a href="https://peps.python.org/pep-621/">PEP 621</a></li>
+        <li><a href="https://pypi.org/">PyPI</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Created for the Python packaging GitHub Pages site.</p>
+    </div>
+  </footer>
+</body>
+</html>
