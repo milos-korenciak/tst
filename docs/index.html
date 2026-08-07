@@ -3,119 +3,121 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Python Packaging Guide</title>
+  <title>Comparing Python App Release Models</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="hero">
     <div class="container">
-      <h1>Python Packaging Guide</h1>
-      <p>Learn how to package, build, and publish Python projects with modern tooling.</p>
+      <h1>Comparing ways to release a Python app</h1>
+      <p>Choosing a release model is a balance between trust, openness, revenue, distribution control, and protection against reverse engineering.</p>
       <nav class="nav-links">
-        <a href="#why">Why Package</a>
-        <a href="#structure">Project Structure</a>
-        <a href="#pyproject">pyproject.toml</a>
-        <a href="#workflow">Workflow</a>
+        <a href="#comparison">Quick comparison</a>
+        <a href="#models">Release models</a>
+        <a href="#recommendation">Recommendation</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <section id="why">
-      <h2>Why Python Packaging?</h2>
-      <p>Packaging your Python code makes it easier to distribute, reuse, and install across environments. A well-packaged project delivers a clear API, consistent dependency management, and a publishable artifact for PyPI or private indexes.</p>
-      <ul>
-        <li>Install with <code>pip install</code></li>
-        <li>Share reusable libraries</li>
-        <li>Manage dependencies cleanly</li>
-        <li>Support CI/CD distribution</li>
-      </ul>
+    <section id="comparison" class="intro">
+      <h2>At a glance</h2>
+      <p>Different release models create very different expectations for users, contributors, and business owners. The best choice depends on whether your priority is community trust, simplicity, monetization, or protection.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Pros</th>
+              <th>Cons</th>
+              <th>Best for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Full open source</strong></td>
+              <td>Maximum transparency, community trust, easy auditing, strong adoption.</td>
+              <td>Less protection of proprietary value, easier for competitors to copy.</td>
+              <td>Projects that want community participation and long-term credibility.</td>
+            </tr>
+            <tr>
+              <td><strong>Free, but not open source</strong></td>
+              <td>Free for users, still protectable, easier to keep a closed roadmap.</td>
+              <td>Less trust than open source, users cannot inspect the code, unclear perception.</td>
+              <td>Teams that want a free product without making source public.</td>
+            </tr>
+            <tr>
+              <td><strong>Proprietary with readable code</strong></td>
+              <td>Clear commercial boundaries, easier to maintain internally, still understandable.</td>
+              <td>Readable code can be copied or reimplemented, weaker protection.</td>
+              <td>Businesses that want a controlled product with a conventional codebase.</td>
+            </tr>
+            <tr>
+              <td><strong>Proprietary with partly Nuitka C-compiled code</strong></td>
+              <td>Stronger barrier against casual inspection, better performance in some cases, hybrid distribution option.</td>
+              <td>More complexity, harder debugging, not a guarantee against determined reverse engineering, build effort increases.</td>
+              <td>Teams that want a stronger protection layer without fully abandoning Python.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
-    <section id="structure">
-      <h2>Recommended Project Structure</h2>
-      <pre><code>my-project/
-├── src/
-│   └── my_package/
-│       ├── __init__.py
-│       └── core.py
-├── tests/
-│   └── test_core.py
-├── pyproject.toml
-├── README.md
-└── LICENSE
-</code></pre>
-      <p>This layout uses a <code>src/</code> package root, which helps avoid import issues during development.</p>
+    <section id="models">
+      <h2>Release models in practice</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>1. Full open source</h3>
+          <p>This is the most transparent option. Users can inspect the implementation, contributors can improve it, and the project can build a strong ecosystem around it.</p>
+          <ul>
+            <li>Best for trust and collaboration</li>
+            <li>Easy to audit and fork</li>
+            <li>Good for public tools, developer utilities, and community products</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>2. Free, but not open source</h3>
+          <p>The app remains free to use, but the source code is not published. This can be a pragmatic middle ground when you want to protect your business logic while still giving users access.</p>
+          <ul>
+            <li>Best for free adoption with limited exposure</li>
+            <li>Maintains commercial control</li>
+            <li>Less transparent than open source</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>3. Proprietary with readable code</h3>
+          <p>This keeps the product closed while leaving the implementation in a straightforward Python form. It is easier to maintain, but it also gives away more structure to anyone who inspects it.</p>
+          <ul>
+            <li>Best for controlled commercial products</li>
+            <li>Easy to support and evolve</li>
+            <li>Weaker protection than compiled or obfuscated distributions</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>4. Proprietary with partly Nuitka C-compiled code</h3>
+          <p>Nuitka can turn parts of an application into native extensions, which makes code inspection harder and can improve startup or runtime performance. It is not a perfect shield, but it is often a meaningful step up from plain Python.</p>
+          <ul>
+            <li>Best for stronger protection and performance</li>
+            <li>More complex build and debugging process</li>
+            <li>Still not immune to determined reverse engineering</li>
+          </ul>
+        </article>
+      </div>
     </section>
 
-    <section id="pyproject">
-      <h2>pyproject.toml</h2>
-      <p>The modern packaging configuration file is <code>pyproject.toml</code>. It is supported by build tools like <strong>setuptools</strong>, <strong>poetry</strong>, and <strong>flit</strong>.</p>
-      <pre><code>[build-system]
-requires = ["setuptools>=61.0", "wheel"]
-build-backend = "setuptools.build_meta"
-
-[project]
-name = "my-package"
-version = "0.1.0"
-description = "A sample Python package"
-readme = "README.md"
-license = { file = "LICENSE" }
-requires-python = ">=3.8"
-
-dependencies = [
-  "requests>=2.30"
-]
-
-[project.urls]
-"Homepage" = "https://github.com/your-org/my-package"
-"Source" = "https://github.com/your-org/my-package"
-</code></pre>
-    </section>
-
-    <section id="workflow">
-      <h2>Packaging Workflow</h2>
-      <ol>
-        <li>Create or update <code>pyproject.toml</code> and package source files.</li>
-        <li>Build your package: <code>python -m build</code>.</li>
-        <li>Install locally: <code>pip install .</code> or <code>pip install -e .</code>.</li>
-        <li>Publish to PyPI: <code>python -m twine upload dist/*</code>.</li>
-      </ol>
-      <p>To build a source distribution and wheel:</p>
-      <pre><code>python -m pip install --upgrade build
-python -m build
-</code></pre>
-      <p>Then publish:</p>
-      <pre><code>python -m pip install --upgrade twine
-python -m twine upload dist/*
-</code></pre>
-    </section>
-
-    <section id="best-practices">
-      <h2>Best Practices</h2>
-      <ul>
-        <li>Use <code>pyproject.toml</code> for configuration where possible.</li>
-        <li>Keep metadata and dependencies up to date.</li>
-        <li>Include tests and CI validation.</li>
-        <li>Write a useful <code>README.md</code> for users.</li>
-        <li>Use semantic versioning for releases.</li>
-      </ul>
-    </section>
-
-    <section id="resources">
-      <h2>Further Resources</h2>
-      <ul>
-        <li><a href="https://packaging.python.org/">Python Packaging User Guide</a></li>
-        <li><a href="https://peps.python.org/pep-517/">PEP 517</a></li>
-        <li><a href="https://peps.python.org/pep-621/">PEP 621</a></li>
-        <li><a href="https://pypi.org/">PyPI</a></li>
-      </ul>
+    <section id="recommendation" class="callout">
+      <h2>Practical recommendation</h2>
+      <p>If your goal is community growth and credibility, choose full open source. If your goal is free access with controlled IP, choose a free but closed-source model. If your goal is commercial protection, a proprietary build with some compiled components is often a stronger option than shipping plain Python.</p>
+      <p><strong>In short:</strong> open source maximizes trust, closed-source maximizes control, and partial compilation adds a layer of protection without fully abandoning Python.</p>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container">
-      <p>Created for the Python packaging GitHub Pages site.</p>
+      <p>Prepared as a simple GitHub Pages comparison page.</p>
     </div>
   </footer>
 </body>
